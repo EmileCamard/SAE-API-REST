@@ -48,17 +48,18 @@ public class WasteTypeDAO {
         }
     }
 
-    public WasteType modif(int id) {
-        String query = "UPDATE WasteType SET ";
+    public int modif(WasteType T) {
+        String query = "UPDATE WasteType SET nom = ?, pointsPerKilo = ? where id = ?  ";
         try {
             Connection con = new DS().getConnection();
             PreparedStatement ps = con.prepareStatement(query);
-            ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
+            ps.setInt(1, T.getId());
+            ps.setString(2, T.getNom());
+            ps.setInt(3, T.getPointsPerKilo());
+            return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        return null;
     }
 
 
@@ -89,16 +90,16 @@ public class WasteTypeDAO {
         return Allingr;
      }
 
-    public WasteType Delete(int id) {
+    public int Delete(int id) {
         String query = "DELETE * FROM WasteType WHERE id = ?";
         try {
             Connection con = new DS().getConnection();
             PreparedStatement ps = con.prepareStatement(query);
             ps.setInt(1, id);
             ResultSet rs = ps.executeQuery();
+            return 1;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        return null;
     }
 }
