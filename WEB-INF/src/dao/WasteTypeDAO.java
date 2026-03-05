@@ -32,8 +32,6 @@ public class WasteTypeDAO {
     }
 
     public void create(WasteType wasteType) {
-        if(findById(wasteType.getId())==null) return;
-
         try {
             Connection con = new DS().getConnection();
             String statement = "INSERT INTO WasteType(nom, pointsperkilo) VALUES (?, ?);";
@@ -41,9 +39,10 @@ public class WasteTypeDAO {
 
             ps.setString(1, wasteType.getNom());
             ps.setInt(2, wasteType.getPointsPerKilo());
-            ps.executeQuery();
+            System.out.println("REQUEST: "+ps.toString());
+            ps.executeUpdate();
         } catch (Exception e) {
-            System.out.println("Erreur lors de l'insertion du nouveau joueur:\n"+wasteType);
+            System.out.println("Erreur lors de l'insertion du type de waste:\n"+wasteType);
         }
     }
 

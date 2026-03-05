@@ -78,7 +78,9 @@ public class WasteTypeController extends HttpServlet {
             dao.create(wt);
         } catch (Exception e) {
             resp.sendError(404, "Mauvais paramètres, 'nom' et 'pointsPerKilo'.");
+            e.printStackTrace();
+            return;
         }
-        resp.setStatus(202);
+        resp.setStatus(200);
     }
 }
