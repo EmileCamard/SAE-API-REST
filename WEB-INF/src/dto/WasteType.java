@@ -5,12 +5,15 @@ public class WasteType {
     private String nom;
     private int pointsPerKilo;
     
-    public WasteType(int id, String nom, int ppk){
+    public WasteType(int id, String nom, int pointsPerKilo){
         this.id=id;
         this.nom=nom;
-        this.pointsPerKilo=ppk;
+        this.pointsPerKilo=pointsPerKilo;
     }
-    
+
+    public WasteType(String nom, int ppk){
+        this(0, nom, ppk);
+    }
     
     public int getId() {
         return id;

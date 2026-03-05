@@ -36,12 +36,11 @@ public class WasteTypeDAO {
 
         try {
             Connection con = new DS().getConnection();
-            String statement = "INSERT INTO WasteType VALUES (?, ?,?);";
+            String statement = "INSERT INTO WasteType(nom, pointsperkilo) VALUES (?, ?);";
             PreparedStatement ps = con.prepareStatement(statement);
 
-            ps.setInt(1, wasteType.getId());
-            ps.setString(2, wasteType.getNom());
-            ps.setInt(3, wasteType.getPointsPerKilo());
+            ps.setString(1, wasteType.getNom());
+            ps.setInt(2, wasteType.getPointsPerKilo());
             ps.executeQuery();
         } catch (Exception e) {
             System.out.println("Erreur lors de l'insertion du nouveau joueur:\n"+wasteType);

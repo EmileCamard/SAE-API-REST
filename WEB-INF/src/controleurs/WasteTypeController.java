@@ -70,5 +70,15 @@ public class WasteTypeController extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        WasteTypeDAO dao = new WasteTypeDAO();
+        
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            WasteType wt = mapper.readValue(req.getReader(), WasteType.class);
+            dao.create(wt);
+        } catch (Exception e) {
+            resp.sendError(404, "Mauvais paramètres, 'nom' et 'pointsPerKilo'.");
+        }
+        resp.setStatus(202);
     }
 }
