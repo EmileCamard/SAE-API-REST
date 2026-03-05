@@ -1,11 +1,11 @@
 package dto;
 
-public class TypeDechet {
+public class WasteType {
     private int id;
     private String nom;
     private int pointsPerKilo;
     
-    public TypeDechet(int id, String nom, int ppk){
+    public WasteType(int id, String nom, int ppk){
         this.id=id;
         this.nom=nom;
         this.pointsPerKilo=ppk;

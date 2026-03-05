@@ -1,0 +1,99 @@
+    package dao;
+
+import ds.DS;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+import dto.WasteType;
+
+public class WasteTypeDAO {
+
+    public WasteType findById(int id) {
+        String query = "SELECT * FROM WasteType WHERE id = ?";
+        try {
+            Connection con = new DS().getConnection();
+            PreparedStatement ps = con.prepareStatement(query);
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                String nom = rs.getString("nom");
+                int pointsPerKilo = rs.getInt("pointsPerKilo");
+                return new WasteType(id, nom, pointsPerKilo);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return null;
+    }
+
+    public void create(WasteType D) {
+        if(findById(D.getId())==null) return;
+
+        try {
+            Connection con = new DS().getConnection();
+            String statement = "INSERT INTO WasteType VALUES (?, ?,?);";
+            PreparedStatement ps = con.prepareStatement(statement);
+
+            ps.setInt(1, D.getId());
+            ps.setString(2, D.getNom());
+            ps.setInt(3, D.getPointsPerKilo());
+            ps.executeQuery();
+        } catch (Exception e) {
+            System.out.println("Erreur lors de l'insertion du nouveau joueur:\n"+D);
+        }
+    }
+
+    public WasteType modif(int id) {
+        String query = "SELECT * FROM WasteType WHERE id = ?";
+        try {
+            Connection con = new DS().getConnection();
+            PreparedStatement ps = con.prepareStatement(query);
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                String nom = rs.getString("nom");
+                int pointsPerKilo = rs.getInt("pointsPerKilo");
+                return new WasteType(id, nom, pointsPerKilo);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return null;
+    }
+
+
+     public ArrayList<WasteType> findAll() {
+        WasteType I = null;
+            ArrayList<WasteType> Allingr = new ArrayList<>();
+        try{
+            Connection con = new DS().getConnection();
+            String query = "select * from ingredients";
+            PreparedStatement ps = con.prepareStatement(query);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+
+                int id = rs.getInt("id");
+                String nom = rs.getString("nom");
+                int pointsPerKilo = rs.getInt("pointsPerKilo");
+
+
+                I = new WasteType(id,nom,pointsPerKilo);
+                Allingr.add(I);
+            }
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+
+        return Allingr;
+     }
+
+     
+}
