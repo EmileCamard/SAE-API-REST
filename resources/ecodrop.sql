@@ -24,4 +24,11 @@ INSERT INTO WasteType(nom, pointsPerKilo) VALUES ('électronique', 5);
 INSERT INTO WasteType(nom, pointsPerKilo) VALUES ('batteries', 10);
 INSERT INTO WasteType(nom, pointsPerKilo) VALUES ('textiles', 15);
 
-INSERT INTO CollectionPoint ()
+INSERT INTO CollectionPoint(adresse, capaciteMax) VALUES ('là', 67);
+INSERT INTO CollectionPoint(adresse, capaciteMax) VALUES ('IUT Info', 200);
+INSERT INTO CollectionPoint(adresse, capaciteMax) VALUES ('à côté de là', 120);
+
+INSERT INTO accepts(pointid, wastetypeid) VALUES (1, 2);
+INSERT INTO accepts(pointid, wastetypeid) VALUES (2, 1);
+INSERT INTO accepts(pointid, wastetypeid) VALUES (3, 3);
+
