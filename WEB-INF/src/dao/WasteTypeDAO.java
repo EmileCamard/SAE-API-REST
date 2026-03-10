@@ -1,6 +1,7 @@
-    package dao;
+package dao;
 
 import ds.DS;
+import dto.WasteType;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -8,96 +9,118 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-import dto.WasteType;
-
 public class WasteTypeDAO {
 
     public WasteType findById(int id) {
+
         String query = "SELECT * FROM WasteType WHERE id = ?";
-        try {
-            Connection con = new DS().getConnection();
-            PreparedStatement ps = con.prepareStatement(query);
+
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
             ps.setInt(1, id);
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                String nom = rs.getString("nom");
-                int pointsPerKilo = rs.getInt("pointsPerKilo");
-                return new WasteType(id, nom, pointsPerKilo);
+                return new WasteType(
+                        rs.getInt("id"),
+                        rs.getString("nom"),
+                        rs.getInt("pointsPerKilo")
+                );
             }
+
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
         }
+
         return null;
     }
 
-    public void create(WasteType wasteType) {
-        try {
-            Connection con = new DS().getConnection();
-            String statement = "INSERT INTO WasteType(nom, pointsperkilo) VALUES (?, ?);";
-            PreparedStatement ps = con.prepareStatement(statement);
 
-            ps.setString(1, wasteType.getNom());
-            ps.setInt(2, wasteType.getPointsPerKilo());
-            System.out.println("REQUEST: "+ps.toString());
-            ps.executeUpdate();
-        } catch (Exception e) {
-            System.out.println("Erreur lors de l'insertion du type de waste:\n"+wasteType);
-        }
-    }
+    public ArrayList<WasteType> findAll() {
 
-    public int modif(WasteType wasteType) {
-        String query = "UPDATE WasteType SET nom = ?, pointsPerKilo = ? where id = ?  ";
-        try {
-            Connection con = new DS().getConnection();
-            PreparedStatement ps = con.prepareStatement(query);
-            ps.setInt(1, wasteType.getId());
-            ps.setString(2, wasteType.getNom());
-            ps.setInt(3, wasteType.getPointsPerKilo());
-            return ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
+        ArrayList<WasteType> list = new ArrayList<>();
+        String query = "SELECT * FROM WasteType";
 
-
-     public ArrayList<WasteType> findAll() {
-        WasteType I = null;
-            ArrayList<WasteType> Allingr = new ArrayList<>();
-        try{
-            Connection con = new DS().getConnection();
-            String query = "select * from WasteType";
-            PreparedStatement ps = con.prepareStatement(query);
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
 
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
 
-                int id = rs.getInt("id");
-                String nom = rs.getString("nom");
-                int pointsPerKilo = rs.getInt("pointsPerKilo");
+                WasteType wt = new WasteType(
+                        rs.getInt("id"),
+                        rs.getString("nom"),
+                        rs.getInt("pointsPerKilo")
+                );
 
-
-                I = new WasteType(id,nom,pointsPerKilo);
-                Allingr.add(I);
+                list.add(wt);
             }
-        } catch (Exception e) {
-            System.out.println(e);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
 
-        return Allingr;
-     }
+        return list;
+    }
 
-    public int Delete(int id) {
-        String query = "DELETE * FROM WasteType WHERE id = ?";
-        try {
-            Connection con = new DS().getConnection();
-            PreparedStatement ps = con.prepareStatement(query);
-            ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-            return 1;
+
+    public void create(WasteType wasteType) {
+
+        String query = "INSERT INTO WasteType(nom, pointsPerKilo) VALUES (?, ?)";
+
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, wasteType.getNom());
+            ps.setInt(2, wasteType.getPointsPerKilo());
+
+            ps.executeUpdate();
+
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
         }
     }
+
+
+    public int update(WasteType wasteType) {
+
+        String query = "UPDATE WasteType SET nom = ?, pointsPerKilo = ? WHERE id = ?";
+
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, wasteType.getNom());
+            ps.setInt(2, wasteType.getPointsPerKilo());
+            ps.setInt(3, wasteType.getId());
+
+            return ps.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
+
+    public int delete(int id) {
+
+        String query = "DELETE FROM WasteType WHERE id = ?";
+
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, id);
+
+            return ps.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
 }

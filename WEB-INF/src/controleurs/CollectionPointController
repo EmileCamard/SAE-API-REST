@@ -1,0 +1,105 @@
+package controleurs;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import dao.CollectionPointDAO;
+import dto.CollectionPoint;
+
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+
+@WebServlet("/points/*")
+public class CollectionPointController extends HttpServlet {
+
+    private ObjectMapper mapper = new ObjectMapper();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+
+        CollectionPointDAO dao = new CollectionPointDAO();
+        PrintWriter pw = resp.getWriter();
+
+        String path = req.getPathInfo();
+
+        if (path == null || path.equals("/")) {
+
+            ArrayList<CollectionPoint> list = dao.findAll();
+            pw.println(mapper.writeValueAsString(list));
+            return;
+        }
+
+        try {
+
+            int id = Integer.parseInt(path.split("/")[1]);
+
+            CollectionPoint cp = dao.findById(id);
+
+            if (cp == null) {
+                resp.sendError(404);
+                return;
+            }
+
+            pw.println(mapper.writeValueAsString(cp));
+
+        } catch (Exception e) {
+            resp.sendError(400);
+        }
+    }
+
+
+    @Override
+    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+
+        CollectionPointDAO dao = new CollectionPointDAO();
+
+        try {
+
+            CollectionPoint cp = mapper.readValue(req.getReader(), CollectionPoint.class);
+
+            int rows = dao.update(cp);
+
+            if (rows == 0) {
+                resp.sendError(404);
+                return;
+            }
+
+            resp.setStatus(200);
+
+        } catch (Exception e) {
+            resp.sendError(400);
+        }
+    }
+
+
+    @Override
+    protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+
+        doPut(req, resp); // simplification SAE
+    }
+
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+
+        CollectionPointDAO dao = new CollectionPointDAO();
+
+        String path = req.getPathInfo();
+
+        if (path != null && path.contains("clear")) {
+
+            int id = Integer.parseInt(path.split("/")[1]);
+
+            dao.clearDeposits(id);
+
+            resp.setStatus(200);
+
+        } else {
+
+            resp.sendError(400);
+
+        }
+    }
+}

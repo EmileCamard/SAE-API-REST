@@ -1,129 +1,138 @@
 package dao;
-import java.lang.reflect.Array;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 
 import ds.DS;
 import dto.CollectionPoint;
 import dto.WasteType;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+
 public class CollectionPointDAO {
 
-    public Map<CollectionPoint, ArrayList> findById(int id) {
-        Connection con= null;
-        String query = "SELECT * FROM CollectionPoint JOIN accepts ON CollectionPoint.id = accepts.pointid WHERE id = ?";
-        try {
-            con = new DS().getConnection();
-            Map<CollectionPoint, ArrayList> FullInfo = new HashMap<>();
-            PreparedStatement ps = con.prepareStatement(query);
-            ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-            ArrayList<WasteType> Allingr = new ArrayList<>();
-            WasteTypeDAO WTD = new WasteTypeDAO();
-            CollectionPoint C = null;
-            if (rs.next()) {
-                String nom = rs.getString("adresse");
-                int capacite = rs.getInt("capacitemax");
-                C = new CollectionPoint(id, nom, capacite);
-                Allingr.add(WTD.findById(rs.getInt("wastetypeid")));
-            }
-            
-            FullInfo.put(C, Allingr);
-            return FullInfo;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        finally{
-            try{
-                con.close();
-            } catch (SQLException e ){
-                            throw new RuntimeException(e);
-            }
-        }
-    }
+    public ArrayList<CollectionPoint> findAll() {
 
-    public void create(CollectionPoint collectionPoint) {
-        if(findById(collectionPoint.getId())==null) return;
-        Connection con = null;
-        try {
-            con = new DS().getConnection();
-            String statement = "INSERT INTO WasteType VALUES (?, ?,?);";
-            PreparedStatement ps = con.prepareStatement(statement);
+        ArrayList<CollectionPoint> list = new ArrayList<>();
+        String query = "SELECT * FROM CollectionPoint";
 
-            ps.setInt(1, collectionPoint.getId());
-            ps.setString(2, collectionPoint.getAddresse());
-            ps.setInt(3, collectionPoint.getCapaciteMax());
-            ps.executeQuery();
-        } catch (Exception e) {
-            System.out.println("Erreur lors de l'insertion du nouveau point de collection:\n"+collectionPoint);
-        }
-                finally{
-            try{
-                con.close();
-            } catch (SQLException e ){
-                            throw new RuntimeException(e);
-            }
-        }
-    }
-
-         public ArrayList<CollectionPoint> findAll() {
-        CollectionPoint I = null;
-            ArrayList<CollectionPoint> Allingr = new ArrayList<>();
-            Connection con = null;
-            try{
-            con = new DS().getConnection();
-            String query = "select * from CollectionPoint";
-            PreparedStatement ps = con.prepareStatement(query);
-
-            ResultSet rs = ps.executeQuery();
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
 
-                int id = rs.getInt("id");
-                String adresse = rs.getString("adresse");
-                int capaciteMax = rs.getInt("capaciteMax");
+                CollectionPoint cp = new CollectionPoint(
+                        rs.getInt("id"),
+                        rs.getString("adresse"),
+                        rs.getInt("capaciteMax")
+                );
 
-
-                I = new CollectionPoint(id,adresse,capaciteMax);
-                Allingr.add(I);
+                list.add(cp);
             }
+
         } catch (Exception e) {
-            System.out.println(e);
+            e.printStackTrace();
         }
-        finally{
-            try{
-                con.close();
-            } catch (SQLException e ){
-                            throw new RuntimeException(e);
-            }
-        }
-        return Allingr;
-     }
 
-         public int modif(CollectionPoint T) {
-        String query = "UPDATE CollectionPoint SET adresse = ?, capaciteMax = ? where id = ?  ";
-        Connection con = null;
-        try {
-            con = new DS().getConnection();
-            PreparedStatement ps = con.prepareStatement(query);
-            ps.setInt(1, T.getId());
-            ps.setString(2, T.getAddresse());
-            ps.setInt(3, T.getCapaciteMax());
-            return ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        finally{
-            try{
-                con.close();
-            } catch (SQLException e ){
-                            throw new RuntimeException(e);
-            }
-        }
+        return list;
     }
+
+
+    public CollectionPoint findById(int id) {
+
+        String query = """
+                SELECT cp.id, cp.adresse, cp.capaciteMax,
+                       wt.id as wid, wt.nom, wt.pointsPerKilo
+                FROM CollectionPoint cp
+                LEFT JOIN accepts a ON cp.id = a.pointid
+                LEFT JOIN WasteType wt ON a.wastetypeid = wt.id
+                WHERE cp.id = ?
+                """;
+
+        CollectionPoint cp = null;
+
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, id);
+
+            ResultSet rs = ps.executeQuery();
+
+            ArrayList<WasteType> wasteTypes = new ArrayList<>();
+
+            while (rs.next()) {
+
+                if (cp == null) {
+                    cp = new CollectionPoint(
+                            rs.getInt("id"),
+                            rs.getString("adresse"),
+                            rs.getInt("capaciteMax")
+                    );
+                }
+
+                int wid = rs.getInt("wid");
+
+                if (wid != 0) {
+                    WasteType wt = new WasteType(
+                            wid,
+                            rs.getString("nom"),
+                            rs.getInt("pointsPerKilo")
+                    );
+
+                    wasteTypes.add(wt);
+                }
+            }
+
+            if (cp != null) {
+                cp.setWasteTypes(wasteTypes);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return cp;
+    }
+
+
+    public int update(CollectionPoint cp) {
+
+        String query = "UPDATE CollectionPoint SET adresse = ?, capaciteMax = ? WHERE id = ?";
+
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, cp.getAddresse());
+            ps.setInt(2, cp.getCapaciteMax());
+            ps.setInt(3, cp.getId());
+
+            return ps.executeUpdate();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
+
+    public int clearDeposits(int pointId) {
+
+        String query = "DELETE FROM Deposit WHERE pointId = ?";
+
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setInt(1, pointId);
+
+            return ps.executeUpdate();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
 }

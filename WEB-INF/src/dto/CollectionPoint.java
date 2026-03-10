@@ -1,38 +1,38 @@
 package dto;
 
+import java.util.ArrayList;
+
 public class CollectionPoint {
+
     private int id;
-    private String addresse;
+    private String adresse;
     private int capaciteMax;
-    
-    public CollectionPoint(int id, String addresse, int capaciteMax){
-        this.id=id;
-        this.addresse=addresse;
-        this.capaciteMax=capaciteMax;
-    }
 
+    private ArrayList<WasteType> wasteTypes;
 
-    public int getId() {
-        return id;
-    }
+    public CollectionPoint() {}
 
-    public void setId(int id) {
+    public CollectionPoint(int id, String adresse, int capaciteMax) {
         this.id = id;
-    }
-
-    public String getAddresse() {
-        return addresse;
-    }
-
-    public void setAddresse(String addresse) {
-        this.addresse = addresse;
-    }
-
-    public int getCapaciteMax() {
-        return capaciteMax;
-    }
-
-    public void setCapaciteMax(int capaciteMax) {
+        this.adresse = adresse;
         this.capaciteMax = capaciteMax;
+    }
+
+    public int getId() { return id; }
+
+    public void setId(int id) { this.id = id; }
+
+    public String getAddresse() { return adresse; }
+
+    public void setAddresse(String adresse) { this.adresse = adresse; }
+
+    public int getCapaciteMax() { return capaciteMax; }
+
+    public void setCapaciteMax(int capaciteMax) { this.capaciteMax = capaciteMax; }
+
+    public ArrayList<WasteType> getWasteTypes() { return wasteTypes; }
+
+    public void setWasteTypes(ArrayList<WasteType> wasteTypes) {
+        this.wasteTypes = wasteTypes;
     }
 }
