@@ -5,13 +5,15 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
 import dao.CollectionPointDAO;
 import dto.CollectionPoint;
-
+import dto.WasteType;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 @WebServlet("/points/*")
 public class CollectionPointController extends HttpServlet {
@@ -53,14 +55,19 @@ public class CollectionPointController extends HttpServlet {
 
             int id = Integer.parseInt(path.split("/")[1]);
 
-            CollectionPoint cp = dao.findById(id);
+            HashMap<CollectionPoint, ArrayList<WasteType>> result = dao.findById(id);
+            Map.Entry<CollectionPoint, ArrayList<WasteType>> entry = result.entrySet().iterator().next();
+
+
+CollectionPoint cp = entry.getKey();
+ArrayList<WasteType> wasteTypes = entry.getValue();
 
             if (cp == null) {
                 resp.sendError(404);
                 return;
             }
 
-            pw.println(serialize(req, resp, cp,cp));
+            pw.println(serialize(req, resp, cp,wasteTypes));
 
         } catch (Exception e) {
             resp.sendError(400);

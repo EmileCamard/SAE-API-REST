@@ -2,11 +2,13 @@ package dao;
 
 import ds.DS;
 import dto.CollectionPoint;
+import dto.WasteType;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class CollectionPointDAO {
 
@@ -38,41 +40,53 @@ public class CollectionPointDAO {
     }
 
 
-    public CollectionPoint findById(int id) {
+public HashMap<CollectionPoint, ArrayList<WasteType>> findById(int id) {
+    HashMap<CollectionPoint, ArrayList<WasteType>> res = new HashMap<>();
+    String query = """
+        SELECT cp.id, cp.adresse, cp.capaciteMax, a.wastetypeid
+        FROM CollectionPoint cp
+        LEFT JOIN accepts a ON cp.id = a.pointid
+        WHERE cp.id = ?
+    """;
 
-        String query = """
-                SELECT cp.id, cp.adresse, cp.capaciteMax,
-                       a.pointid
-                FROM CollectionPoint AS cp
-                LEFT JOIN accepts AS a ON cp.id = a.pointid
-                WHERE cp.id = ?
-                """;
+    CollectionPoint cp = null;
+    WasteTypeDAO WTD = new WasteTypeDAO();
+    ArrayList<WasteType> aw = new ArrayList<>();
 
-        CollectionPoint cp = null;
+    try (Connection con = new DS().getConnection();
+         PreparedStatement ps = con.prepareStatement(query)) {
 
-        try (Connection con = new DS().getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+        ps.setInt(1, id);
+        ResultSet rs = ps.executeQuery();
 
-            ps.setInt(1, id);
-
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                if (cp == null) {
-                    cp = new CollectionPoint(
-                            rs.getInt("id"),
-                            rs.getString("adresse"),
-                            rs.getInt("capaciteMax")
-                    );
+        while (rs.next()) {
+            if (cp == null) {
+                cp = new CollectionPoint(
+                    rs.getInt("id"),
+                    rs.getString("adresse"),
+                    rs.getInt("capaciteMax")
+                );
+            }
+            int wasteTypeId = rs.getInt("wastetypeid");
+            if (!rs.wasNull()) {
+                WasteType wt = WTD.findById(wasteTypeId);
+                if (wt != null && !aw.contains(wt)) {
+                    aw.add(wt);
                 }
             }
-
-        } catch (Exception e) {
-            e.printStackTrace();
         }
 
-        return cp;
+        if (cp != null) {
+            res.put(cp, aw);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+
+    return res;
+}
+
 
 
     public int update(CollectionPoint cp) {
