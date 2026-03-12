@@ -1,14 +1,11 @@
 package dto;
 
-import java.util.ArrayList;
-
 public class CollectionPoint {
 
     private int id;
     private String adresse;
     private int capaciteMax;
 
-    private ArrayList<WasteType> wasteTypes;
 
     public CollectionPoint() {}
 
@@ -30,9 +27,4 @@ public class CollectionPoint {
 
     public void setCapaciteMax(int capaciteMax) { this.capaciteMax = capaciteMax; }
 
-    public ArrayList<WasteType> getWasteTypes() { return wasteTypes; }
-
-    public void setWasteTypes(ArrayList<WasteType> wasteTypes) {
-        this.wasteTypes = wasteTypes;
-    }
 }

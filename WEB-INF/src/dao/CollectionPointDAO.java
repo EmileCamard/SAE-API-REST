@@ -2,7 +2,6 @@ package dao;
 
 import ds.DS;
 import dto.CollectionPoint;
-import dto.WasteType;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -59,10 +58,7 @@ public class CollectionPointDAO {
 
             ResultSet rs = ps.executeQuery();
 
-            ArrayList<WasteType> wasteTypes = new ArrayList<>();
-
             while (rs.next()) {
-
                 if (cp == null) {
                     cp = new CollectionPoint(
                             rs.getInt("id"),
@@ -70,22 +66,6 @@ public class CollectionPointDAO {
                             rs.getInt("capaciteMax")
                     );
                 }
-
-                int wid = rs.getInt("wid");
-
-                if (wid != 0) {
-                    WasteType wt = new WasteType(
-                            wid,
-                            rs.getString("nom"),
-                            rs.getInt("pointsPerKilo")
-                    );
-
-                    wasteTypes.add(wt);
-                }
-            }
-
-            if (cp != null) {
-                cp.setWasteTypes(wasteTypes);
             }
 
         } catch (Exception e) {

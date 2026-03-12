@@ -21,7 +21,7 @@ public class WasteTypeController extends HttpServlet {
 
         String accept = req.getHeader("Accept");
 
-        if (accept != null && accept.contains("xml")) {
+        if (accept != null && accept.toLowerCase().contains("xml")) {
             resp.setContentType("application/xml");
             XmlMapper mapper = new XmlMapper();
             return mapper.writeValueAsString(obj);

@@ -1,6 +1,8 @@
 package controleurs;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+
 import dao.CollectionPointDAO;
 import dto.CollectionPoint;
 
@@ -14,7 +16,20 @@ import java.util.ArrayList;
 @WebServlet("/points/*")
 public class CollectionPointController extends HttpServlet {
 
-    private ObjectMapper mapper = new ObjectMapper();
+    private String serialize(Object obj, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+
+        String accept = req.getHeader("Accept");
+
+        if (accept != null && accept.toLowerCase().contains("xml")) {
+            resp.setContentType("application/xml");
+            XmlMapper mapper = new XmlMapper();
+            return mapper.writeValueAsString(obj);
+        }
+
+        resp.setContentType("application/json");
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.writeValueAsString(obj);
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -27,7 +42,7 @@ public class CollectionPointController extends HttpServlet {
         if (path == null || path.equals("/")) {
 
             ArrayList<CollectionPoint> list = dao.findAll();
-            pw.println(mapper.writeValueAsString(list));
+            pw.println(serialize(list, req, resp));
             return;
         }
 
@@ -42,7 +57,7 @@ public class CollectionPointController extends HttpServlet {
                 return;
             }
 
-            pw.println(mapper.writeValueAsString(cp));
+            pw.println(serialize(cp, req, resp));
 
         } catch (Exception e) {
             resp.sendError(400);
@@ -56,30 +71,25 @@ public class CollectionPointController extends HttpServlet {
         CollectionPointDAO dao = new CollectionPointDAO();
 
         try {
-
+            ObjectMapper mapper = new ObjectMapper();
             CollectionPoint cp = mapper.readValue(req.getReader(), CollectionPoint.class);
 
             int rows = dao.update(cp);
-
             if (rows == 0) {
                 resp.sendError(404);
                 return;
             }
 
-            resp.setStatus(200);
-
+            resp.setStatus(HttpServletResponse.SC_CREATED);
         } catch (Exception e) {
-            resp.sendError(400);
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
         }
     }
 
-
     @Override
     protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-
-        doPut(req, resp); // simplification SAE
+        doPut(req, resp);
     }
-
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -94,11 +104,11 @@ public class CollectionPointController extends HttpServlet {
 
             dao.clearDeposits(id);
 
-            resp.setStatus(200);
+            resp.setStatus(HttpServletResponse.SC_CREATED);
 
         } else {
 
-            resp.sendError(400);
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
 
         }
     }
