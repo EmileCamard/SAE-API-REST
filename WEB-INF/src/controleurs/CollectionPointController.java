@@ -33,9 +33,6 @@ public class CollectionPointController extends HttpServlet {
         return mapper.writeValueAsString(objects);
     }
 
-
-
-
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 
@@ -58,22 +55,20 @@ public class CollectionPointController extends HttpServlet {
             HashMap<CollectionPoint, ArrayList<WasteType>> result = dao.findById(id);
             Map.Entry<CollectionPoint, ArrayList<WasteType>> entry = result.entrySet().iterator().next();
 
-
-CollectionPoint cp = entry.getKey();
-ArrayList<WasteType> wasteTypes = entry.getValue();
+            CollectionPoint cp = entry.getKey();
+            ArrayList<WasteType> wasteTypes = entry.getValue();
 
             if (cp == null) {
                 resp.sendError(404);
                 return;
             }
 
-            pw.println(serialize(req, resp, cp,wasteTypes));
+            pw.println(serialize(req, resp, cp, wasteTypes));
 
         } catch (Exception e) {
             resp.sendError(400);
         }
     }
-
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -83,7 +78,7 @@ ArrayList<WasteType> wasteTypes = entry.getValue();
         try {
             ObjectMapper mapper = new ObjectMapper();
             CollectionPoint cp = mapper.readValue(req.getReader(), CollectionPoint.class);
-            if(cp == null || cp.getId() == 0) {
+            if (cp == null || cp.getId() == 0) {
                 resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 return;
             }

@@ -16,7 +16,7 @@ public class WasteTypeDAO {
         String query = "SELECT * FROM WasteType WHERE id = ?";
 
         try (Connection con = new DS().getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+                PreparedStatement ps = con.prepareStatement(query)) {
 
             ps.setInt(1, id);
             ResultSet rs = ps.executeQuery();
@@ -25,8 +25,7 @@ public class WasteTypeDAO {
                 return new WasteType(
                         rs.getInt("id"),
                         rs.getString("nom"),
-                        rs.getInt("pointsPerKilo")
-                );
+                        rs.getInt("pointsPerKilo"));
             }
 
         } catch (SQLException e) {
@@ -36,14 +35,13 @@ public class WasteTypeDAO {
         return null;
     }
 
-
     public ArrayList<WasteType> findAll() {
 
         ArrayList<WasteType> list = new ArrayList<>();
         String query = "SELECT * FROM WasteType";
 
         try (Connection con = new DS().getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+                PreparedStatement ps = con.prepareStatement(query)) {
 
             ResultSet rs = ps.executeQuery();
 
@@ -52,8 +50,7 @@ public class WasteTypeDAO {
                 WasteType wt = new WasteType(
                         rs.getInt("id"),
                         rs.getString("nom"),
-                        rs.getInt("pointsPerKilo")
-                );
+                        rs.getInt("pointsPerKilo"));
 
                 list.add(wt);
             }
@@ -65,13 +62,12 @@ public class WasteTypeDAO {
         return list;
     }
 
-
     public void create(WasteType wasteType) {
 
         String query = "INSERT INTO WasteType(nom, pointsPerKilo) VALUES (?, ?)";
 
         try (Connection con = new DS().getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+                PreparedStatement ps = con.prepareStatement(query)) {
 
             ps.setString(1, wasteType.getNom());
             ps.setInt(2, wasteType.getPointsPerKilo());
@@ -83,13 +79,12 @@ public class WasteTypeDAO {
         }
     }
 
-
     public int update(WasteType wasteType) {
 
         String query = "UPDATE WasteType SET nom = ?, pointsPerKilo = ? WHERE id = ?";
 
         try (Connection con = new DS().getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+                PreparedStatement ps = con.prepareStatement(query)) {
 
             ps.setString(1, wasteType.getNom());
             ps.setInt(2, wasteType.getPointsPerKilo());
@@ -104,13 +99,12 @@ public class WasteTypeDAO {
         return 0;
     }
 
-
     public int delete(int id) {
 
         String query = "DELETE FROM WasteType WHERE id = ?";
 
         try (Connection con = new DS().getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+                PreparedStatement ps = con.prepareStatement(query)) {
 
             ps.setInt(1, id);
 

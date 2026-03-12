@@ -6,8 +6,8 @@ public class CollectionPoint {
     private String adresse;
     private int capaciteMax;
 
-
-    public CollectionPoint() {}
+    public CollectionPoint() {
+    }
 
     public CollectionPoint(int id, String adresse, int capaciteMax) {
         this.id = id;
@@ -15,16 +15,28 @@ public class CollectionPoint {
         this.capaciteMax = capaciteMax;
     }
 
-    public int getId() { return id; }
+    public int getId() {
+        return id;
+    }
 
-    public void setId(int id) { this.id = id; }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-    public String getAdresse() { return adresse; }
+    public String getAdresse() {
+        return adresse;
+    }
 
-    public void setAdresse(String adresse) { this.adresse = adresse; }
+    public void setAdresse(String adresse) {
+        this.adresse = adresse;
+    }
 
-    public int getCapaciteMax() { return capaciteMax; }
+    public int getCapaciteMax() {
+        return capaciteMax;
+    }
 
-    public void setCapaciteMax(int capaciteMax) { this.capaciteMax = capaciteMax; }
+    public void setCapaciteMax(int capaciteMax) {
+        this.capaciteMax = capaciteMax;
+    }
 
 }

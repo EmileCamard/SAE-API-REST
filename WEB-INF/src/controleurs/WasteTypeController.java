@@ -32,7 +32,6 @@ public class WasteTypeController extends HttpServlet {
         return mapper.writeValueAsString(obj);
     }
 
-
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
@@ -65,7 +64,6 @@ public class WasteTypeController extends HttpServlet {
         }
     }
 
-
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
@@ -75,7 +73,7 @@ public class WasteTypeController extends HttpServlet {
         try {
 
             WasteType wt = mapper.readValue(req.getReader(), WasteType.class);
-            if(wt.getNom().equals("")) {
+            if (wt.getNom().equals("")) {
                 resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 return;
             }
@@ -90,7 +88,6 @@ public class WasteTypeController extends HttpServlet {
 
         }
     }
-
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -126,7 +123,6 @@ public class WasteTypeController extends HttpServlet {
             resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
         }
     }
-
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
