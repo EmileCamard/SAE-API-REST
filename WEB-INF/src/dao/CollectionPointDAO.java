@@ -42,10 +42,9 @@ public class CollectionPointDAO {
 
         String query = """
                 SELECT cp.id, cp.adresse, cp.capaciteMax,
-                       wt.id as wid, wt.nom, wt.pointsPerKilo
-                FROM CollectionPoint cp
-                LEFT JOIN accepts a ON cp.id = a.pointid
-                LEFT JOIN WasteType wt ON a.wastetypeid = wt.id
+                       a.pointid
+                FROM CollectionPoint AS cp
+                LEFT JOIN accepts AS a ON cp.id = a.pointid
                 WHERE cp.id = ?
                 """;
 

@@ -16,20 +16,23 @@ import java.util.ArrayList;
 @WebServlet("/points/*")
 public class CollectionPointController extends HttpServlet {
 
-    private String serialize(Object obj, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    private String serialize(HttpServletRequest req, HttpServletResponse resp, Object... objects) throws IOException {
 
         String accept = req.getHeader("Accept");
 
         if (accept != null && accept.toLowerCase().contains("xml")) {
             resp.setContentType("application/xml");
             XmlMapper mapper = new XmlMapper();
-            return mapper.writeValueAsString(obj);
+            return mapper.writeValueAsString(objects);
         }
 
         resp.setContentType("application/json");
         ObjectMapper mapper = new ObjectMapper();
-        return mapper.writeValueAsString(obj);
+        return mapper.writeValueAsString(objects);
     }
+
+
+
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -42,7 +45,7 @@ public class CollectionPointController extends HttpServlet {
         if (path == null || path.equals("/")) {
 
             ArrayList<CollectionPoint> list = dao.findAll();
-            pw.println(serialize(list, req, resp));
+            pw.println(serialize(req, resp, list));
             return;
         }
 
@@ -57,7 +60,7 @@ public class CollectionPointController extends HttpServlet {
                 return;
             }
 
-            pw.println(serialize(cp, req, resp));
+            pw.println(serialize(req, resp, cp,cp));
 
         } catch (Exception e) {
             resp.sendError(400);
