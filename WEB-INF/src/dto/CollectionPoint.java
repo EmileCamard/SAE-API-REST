@@ -19,9 +19,9 @@ public class CollectionPoint {
 
     public void setId(int id) { this.id = id; }
 
-    public String getAddresse() { return adresse; }
+    public String getAdresse() { return adresse; }
 
-    public void setAddresse(String adresse) { this.adresse = adresse; }
+    public void setAdresse(String adresse) { this.adresse = adresse; }
 
     public int getCapaciteMax() { return capaciteMax; }
 

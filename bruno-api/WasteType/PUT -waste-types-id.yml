@@ -1,0 +1,25 @@
+info:
+  name: PUT /waste-types/id
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: http://localhost:8080/sae-ecodrop/waste-types/2
+  headers:
+    - name: Accept
+      value: json
+  body:
+    type: json
+    data: |-
+      {
+        "nom": "test bruno",
+        "pointsPerKilo": 67
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -16,7 +16,7 @@ CREATE TABLE accepts (
     pointid INT NOT NULL,
     wastetypeid INT NOT NULL,
     FOREIGN KEY (pointid) REFERENCES CollectionPoint(id),
-    FOREIGN KEY (wastetypeid) REFERENCES WasteType(id),
+    FOREIGN KEY (wastetypeid) REFERENCES WasteType(id) ON DELETE CASCADE,
     PRIMARY KEY(pointid, wastetypeid)
 );
 

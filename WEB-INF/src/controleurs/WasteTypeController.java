@@ -75,6 +75,10 @@ public class WasteTypeController extends HttpServlet {
         try {
 
             WasteType wt = mapper.readValue(req.getReader(), WasteType.class);
+            if(wt.getNom().equals("")) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
             dao.create(wt);
 
             resp.setStatus(HttpServletResponse.SC_CREATED);

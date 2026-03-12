@@ -83,7 +83,7 @@ public class CollectionPointDAO {
         try (Connection con = new DS().getConnection();
              PreparedStatement ps = con.prepareStatement(query)) {
 
-            ps.setString(1, cp.getAddresse());
+            ps.setString(1, cp.getAdresse());
             ps.setInt(2, cp.getCapaciteMax());
             ps.setInt(3, cp.getId());
 

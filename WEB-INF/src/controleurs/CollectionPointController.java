@@ -73,15 +73,19 @@ public class CollectionPointController extends HttpServlet {
         try {
             ObjectMapper mapper = new ObjectMapper();
             CollectionPoint cp = mapper.readValue(req.getReader(), CollectionPoint.class);
-
+            if(cp == null || cp.getId() == 0) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
             int rows = dao.update(cp);
             if (rows == 0) {
-                resp.sendError(404);
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
 
             resp.setStatus(HttpServletResponse.SC_CREATED);
         } catch (Exception e) {
+            System.out.println(e.getMessage());
             resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
         }
     }
