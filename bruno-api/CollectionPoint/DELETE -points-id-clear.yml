@@ -1,12 +1,20 @@
 info:
-  name: DELETE /points/id/clear
+  name: DELETE /points/id/clear (ADMIN ONLY)
   type: http
   seq: 5
 
 http:
   method: DELETE
   url: http://localhost:8080/sae-ecodrop/points/1/clear
-  auth: inherit
+  headers:
+    - name: Authorization
+      value: Bearer {{authTokenAdmin}}
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
 
 settings:
   encodeUrl: true

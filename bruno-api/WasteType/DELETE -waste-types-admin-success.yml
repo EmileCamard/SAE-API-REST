@@ -1,0 +1,18 @@
+info:
+  name: DELETE /waste-types (Success - ADMIN)
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: http://localhost:8080/sae-ecodrop/waste-types/1
+  headers:
+    - name: Authorization
+      value: Bearer {{authTokenAdmin}}
+  auth: none
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: in
+      value: 204,409

@@ -1,6 +1,6 @@
 package dto;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 
 public class Deposit {
     private int id;
@@ -8,11 +8,13 @@ public class Deposit {
     private int pointId;
     private int wasteTypeId;
     private double poids;
-    private LocalDateTime dateDepot;
+    private Date dateDepot;
     private boolean collecte;
+    private String wasteTypeName;
+    private String pointAddress;
 
     public Deposit() {}
-    public Deposit(int id, int userId, int pointId, int wasteTypeId, double poids, LocalDateTime dateDepot, boolean collecte) {
+    public Deposit(int id, int userId, int pointId, int wasteTypeId, double poids, Date dateDepot, boolean collecte) {
         this.id = id;
         this.userId = userId;
         this.pointId = pointId;
@@ -20,6 +22,11 @@ public class Deposit {
         this.poids = poids;
         this.dateDepot = dateDepot;
         this.collecte = collecte;
+    }
+    public Deposit(int id, int userId, int pointId, int wasteTypeId, double poids, Date dateDepot, boolean collecte, String wasteTypeName, String pointAddress) {
+        this(id, userId, pointId, wasteTypeId, poids, dateDepot, collecte);
+        this.wasteTypeName = wasteTypeName;
+        this.pointAddress = pointAddress;
     }
     public int getId() {
         return id;
@@ -51,10 +58,10 @@ public class Deposit {
     public void setPoids(double poids) {
         this.poids = poids;
     }
-    public LocalDateTime getDateDepot() {
+    public Date getDateDepot() {
         return dateDepot;
     }
-    public void setDateDepot(LocalDateTime dateDepot) {
+    public void setDateDepot(Date dateDepot) {
         this.dateDepot = dateDepot;
     }
     public boolean isCollecte() {
@@ -62,5 +69,17 @@ public class Deposit {
     }
     public void setCollecte(boolean collecte) {
         this.collecte = collecte;
+    }
+    public String getWasteTypeName() {
+        return wasteTypeName;
+    }
+    public void setWasteTypeName(String wasteTypeName) {
+        this.wasteTypeName = wasteTypeName;
+    }
+    public String getPointAddress() {
+        return pointAddress;
+    }
+    public void setPointAddress(String pointAddress) {
+        this.pointAddress = pointAddress;
     }
 }

@@ -1,0 +1,22 @@
+info:
+  name: GET /auth/token (Paul - USER)
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:8080/sae-ecodrop/auth/token?login=paul&password=paul
+  auth: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const data = res.getBody();
+        if (data.token) {
+          bru.setVar("authTokenUser", data.token);
+        }
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200

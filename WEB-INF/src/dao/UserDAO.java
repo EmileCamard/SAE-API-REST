@@ -25,6 +25,23 @@ public class UserDAO {
         return null;
     }
 
+    public User findByCredentials(String login, String password) {
+        String query = "SELECT * FROM Users WHERE login = ? AND password = ?";
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setString(1, login);
+            ps.setString(2, password);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new User(rs.getInt("id"), rs.getString("login"), rs.getString("password"), rs.getString("role"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public List<User> leaderboard() {
         List<User> list = new ArrayList<>();
         String query = """
@@ -32,7 +49,6 @@ public class UserDAO {
                 FROM Users u
                 JOIN Deposit d ON u.id = d.userId
                 JOIN WasteType w ON d.wasteTypeId = w.id
-                WHERE d.collecte = false
                 GROUP BY u.id, u.login, u.role
                 ORDER BY score DESC
                 LIMIT 10
@@ -42,7 +58,7 @@ public class UserDAO {
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                list.add(new User(rs.getInt("id"), rs.getString("login"), "", rs.getString("role")));
+                list.add(new User(rs.getInt("id"), rs.getString("login"), rs.getString("role"), rs.getDouble("score")));
             }
         } catch (Exception e) {
             e.printStackTrace();

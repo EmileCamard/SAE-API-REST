@@ -1,0 +1,15 @@
+info:
+  name: DELETE /waste-types (Unauthorized - NO TOKEN)
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: http://localhost:8080/sae-ecodrop/waste-types/1
+  auth: none
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 401

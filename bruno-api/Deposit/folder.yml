@@ -1,0 +1,9 @@
+info:
+  name: Deposit
+  type: folder
+  seq: 3
+
+auth:
+  mode: bearer
+  bearer:
+    token: "{{authToken}}"

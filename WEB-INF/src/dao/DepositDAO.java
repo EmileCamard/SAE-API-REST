@@ -4,14 +4,18 @@ import ds.DS;
 import dto.Deposit;
 
 import java.sql.*;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 public class DepositDAO {
 
     public ArrayList<Deposit> findAll() {
         ArrayList<Deposit> list = new ArrayList<>();
-        String query = "SELECT * FROM Deposit";
+        String query = """
+                SELECT d.*, w.nom as wasteTypeName, cp.adresse as pointAddress
+                FROM Deposit d
+                JOIN WasteType w ON d.wasteTypeId = w.id
+                JOIN CollectionPoint cp ON d.pointId = cp.id
+                """;
 
         try (Connection con = new DS().getConnection();
              PreparedStatement ps = con.prepareStatement(query);
@@ -24,8 +28,10 @@ public class DepositDAO {
                         rs.getInt("pointId"),
                         rs.getInt("wasteTypeId"),
                         rs.getDouble("poids"),
-                        rs.getTimestamp("dateDepot").toLocalDateTime(),
-                        rs.getBoolean("collecte")
+                        rs.getTimestamp("dateDepot"),
+                        rs.getBoolean("collecte"),
+                        rs.getString("wasteTypeName"),
+                        rs.getString("pointAddress")
                 );
                 list.add(d);
             }
@@ -38,7 +44,13 @@ public class DepositDAO {
     }
 
     public Deposit findById(int id) {
-        String query = "SELECT * FROM Deposit WHERE id = ?";
+        String query = """
+                SELECT d.*, w.nom as wasteTypeName, cp.adresse as pointAddress
+                FROM Deposit d
+                JOIN WasteType w ON d.wasteTypeId = w.id
+                JOIN CollectionPoint cp ON d.pointId = cp.id
+                WHERE d.id = ?
+                """;
         try (Connection con = new DS().getConnection();
              PreparedStatement ps = con.prepareStatement(query)) {
 
@@ -52,8 +64,10 @@ public class DepositDAO {
                         rs.getInt("pointId"),
                         rs.getInt("wasteTypeId"),
                         rs.getDouble("poids"),
-                        rs.getTimestamp("dateDepot").toLocalDateTime(),
-                        rs.getBoolean("collecte")
+                        rs.getTimestamp("dateDepot"),
+                        rs.getBoolean("collecte"),
+                        rs.getString("wasteTypeName"),
+                        rs.getString("pointAddress")
                 );
             }
 
@@ -64,8 +78,10 @@ public class DepositDAO {
         return null;
     }
 
-    public int create(Deposit d) throws Exception {
-        if (d.getPoids() <= 0) throw new Exception("Poids invalide");
+    public int create(Deposit d) throws SQLException {
+        if (d.getPoids() <= 0) {
+            throw new IllegalArgumentException("Le poids doit être positif.");
+        }
 
         String query = "INSERT INTO Deposit(userId, pointId, wasteTypeId, poids, dateDepot, collecte) VALUES (?, ?, ?, ?, ?, ?)";
 
@@ -76,20 +92,53 @@ public class DepositDAO {
             ps.setInt(2, d.getPointId());
             ps.setInt(3, d.getWasteTypeId());
             ps.setDouble(4, d.getPoids());
-            ps.setTimestamp(5, Timestamp.valueOf(d.getDateDepot()));
+            ps.setTimestamp(5, d.getDateDepot() != null ? new Timestamp(d.getDateDepot().getTime()) : new Timestamp(System.currentTimeMillis()));
             ps.setBoolean(6, d.isCollecte());
 
             int rows = ps.executeUpdate();
-            if (rows == 0) throw new Exception("Erreur création dépôt");
+            if (rows == 0) {
+                throw new SQLException("La création du dépôt a échoué, aucune ligne affectée.");
+            }
 
-            ResultSet keys = ps.getGeneratedKeys();
-            if (keys.next()) d.setId(keys.getInt(1));
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    d.setId(keys.getInt(1));
+                }
+            }
 
             return d.getId();
 
+        }
+    }
+
+    public void createBatch(java.util.List<Deposit> deposits) throws SQLException {
+        String query = "INSERT INTO Deposit(userId, pointId, wasteTypeId, poids, dateDepot, collecte) VALUES (?, ?, ?, ?, ?, ?)";
+
+        Connection con = new DS().getConnection();
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            con.setAutoCommit(false); 
+
+            for (Deposit d : deposits) {
+                if (d.getPoids() <= 0) {
+                    System.err.println("Skipping deposit with invalid weight: " + d.getPoids());
+                    continue;
+                }
+                ps.setInt(1, d.getUserId());
+                ps.setInt(2, d.getPointId());
+                ps.setInt(3, d.getWasteTypeId());
+                ps.setDouble(4, d.getPoids());
+                ps.setTimestamp(5, d.getDateDepot() != null ? new Timestamp(d.getDateDepot().getTime()) : new Timestamp(System.currentTimeMillis()));
+                ps.setBoolean(6, d.isCollecte());
+                ps.addBatch();
+            }
+
+            ps.executeBatch();
+            con.commit(); 
         } catch (SQLException e) {
-            e.printStackTrace();
-            throw new Exception("Erreur SQL");
+            con.rollback(); 
+            throw e; 
+        } finally {
+            con.close();
         }
     }
 
@@ -107,5 +156,21 @@ public class DepositDAO {
             e.printStackTrace();
         }
         return 0;
+    }
+
+    public double getUncollectedWeightForPoint(int pointId) {
+        String query = "SELECT SUM(poids) FROM Deposit WHERE pointId = ? AND collecte = false";
+        try (Connection con = new DS().getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setInt(1, pointId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getDouble(1);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0.0;
     }
 }

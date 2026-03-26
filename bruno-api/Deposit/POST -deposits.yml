@@ -1,0 +1,32 @@
+info:
+  name: POST /deposits
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/sae-ecodrop/deposits
+  headers:
+    - name: Authorization
+      value: Bearer {{authTokenUser}}
+  auth: none
+  body:
+    type: json
+    data: |-
+      {
+        "pointId": 1,
+        "wasteTypeId": 1,
+        "poids": 5.5
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 201
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

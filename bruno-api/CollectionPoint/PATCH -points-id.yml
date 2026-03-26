@@ -6,14 +6,23 @@ info:
 http:
   method: PATCH
   url: http://localhost:8080/sae-ecodrop/points/1
+  headers:
+    - name: Authorization
+      value: Bearer {{authTokenAdmin}}
+  auth: none
   body:
     type: json
     data: |-
       {
-        "id": 2,
-        "adresse": "test bruno",
+        "id": 1,
+        "adresse": "Nouveau Nom Patch"
       }
-  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
 
 settings:
   encodeUrl: true

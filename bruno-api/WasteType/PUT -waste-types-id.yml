@@ -8,15 +8,23 @@ http:
   url: http://localhost:8080/sae-ecodrop/waste-types/2
   headers:
     - name: Accept
-      value: json
+      value: application/json
+    - name: Authorization
+      value: Bearer {{authTokenAdmin}}
+  auth: none
   body:
     type: json
     data: |-
       {
-        "nom": "test bruno",
-        "pointsPerKilo": 67
+        "nom": "batteries_v2",
+        "pointsPerKilo": 12
       }
-  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
 
 settings:
   encodeUrl: true

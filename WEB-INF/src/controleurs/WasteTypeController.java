@@ -1,158 +1,98 @@
 package controleurs;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-
 import dao.WasteTypeDAO;
 import dto.WasteType;
-
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.ArrayList;
+import java.sql.SQLException;
+import java.util.List;
 
 @WebServlet("/waste-types/*")
-public class WasteTypeController extends HttpServlet {
+public class WasteTypeController extends BaseController {
 
-    private String serialize(Object obj, HttpServletRequest req, HttpServletResponse resp) throws IOException {
-
-        String accept = req.getHeader("Accept");
-
-        if (accept != null && accept.toLowerCase().contains("xml")) {
-            resp.setContentType("application/xml");
-            XmlMapper mapper = new XmlMapper();
-            return mapper.writeValueAsString(obj);
-        }
-
-        resp.setContentType("application/json");
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.writeValueAsString(obj);
-    }
+    private final WasteTypeDAO dao = new WasteTypeDAO();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-
-        WasteTypeDAO dao = new WasteTypeDAO();
-        PrintWriter pw = resp.getWriter();
-
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String path = req.getPathInfo();
 
         if (path == null || path.equals("/")) {
-
-            ArrayList<WasteType> list = dao.findAll();
-            pw.println(serialize(list, req, resp));
+            List<WasteType> list = dao.findAll();
+            sendResponse(req, resp, list, HttpServletResponse.SC_OK);
             return;
         }
 
         try {
-
-            int id = Integer.parseInt(path.split("/")[1]);
+            int id = Integer.parseInt(path.substring(1));
             WasteType wt = dao.findById(id);
-
             if (wt == null) {
-                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                sendError(req, resp, HttpServletResponse.SC_NOT_FOUND, "Waste type not found");
                 return;
             }
-
-            pw.println(serialize(wt, req, resp));
-
-        } catch (Exception e) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            sendResponse(req, resp, wt, HttpServletResponse.SC_OK);
+        } catch (NumberFormatException e) {
+            sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid ID format");
         }
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-
-        WasteTypeDAO dao = new WasteTypeDAO();
-        ObjectMapper mapper = new ObjectMapper();
-
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
-
-            WasteType wt = mapper.readValue(req.getReader(), WasteType.class);
-            if (wt.getNom().equals("")) {
-                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                return;
-            }
-            dao.create(wt);
-
-            resp.setStatus(HttpServletResponse.SC_CREATED);
-
+            WasteType wt = jsonMapper.readValue(req.getReader(), WasteType.class);
+            int id = dao.create(wt);
+            wt.setId(id);
+            resp.setHeader("Location", req.getRequestURL().append("/").append(id).toString());
+            sendResponse(req, resp, wt, HttpServletResponse.SC_CREATED);
         } catch (Exception e) {
-
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                    "Paramètres invalides : nom, pointsPerKilo");
-
+            sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid input");
         }
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-
-        WasteTypeDAO dao = new WasteTypeDAO();
-        ObjectMapper mapper = new ObjectMapper();
-
-        String path = req.getPathInfo();
-
-        if (path == null) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
+    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
-
-            int id = Integer.parseInt(path.split("/")[1]);
-
-            WasteType wt = mapper.readValue(req.getReader(), WasteType.class);
+            String path = req.getPathInfo();
+            if (path == null || path.substring(1).isEmpty()) {
+                sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Missing ID");
+                return;
+            }
+            int id = Integer.parseInt(path.substring(1));
+            WasteType wt = jsonMapper.readValue(req.getReader(), WasteType.class);
             wt.setId(id);
 
             int rows = dao.update(wt);
-
             if (rows == 0) {
-                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-                return;
+                sendError(req, resp, HttpServletResponse.SC_NOT_FOUND, "Waste type not found");
+            } else {
+                sendResponse(req, resp, wt, HttpServletResponse.SC_OK);
             }
-
-            resp.setStatus(HttpServletResponse.SC_OK);
-
         } catch (Exception e) {
-
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid input");
         }
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-
-        WasteTypeDAO dao = new WasteTypeDAO();
-
-        String path = req.getPathInfo();
-
-        if (path == null) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
-
-            int id = Integer.parseInt(path.split("/")[1]);
-
-            int rows = dao.delete(id);
-
-            if (rows == 0) {
-                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            String path = req.getPathInfo();
+            if (path == null || path.substring(1).isEmpty()) {
+                sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Missing ID");
                 return;
             }
-
-            resp.setStatus(HttpServletResponse.SC_OK);
-
+            int id = Integer.parseInt(path.substring(1));
+            dao.delete(id);
+            resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+        } catch (SQLException e) {
+            if ("23000".equals(e.getSQLState())) {
+                sendError(req, resp, HttpServletResponse.SC_CONFLICT, "Waste type is in use by a deposit.");
+            } else {
+                sendError(req, resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
+            }
         } catch (Exception e) {
-
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid ID format");
         }
     }
-
 }

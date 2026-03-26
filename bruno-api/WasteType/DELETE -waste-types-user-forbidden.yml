@@ -1,0 +1,18 @@
+info:
+  name: DELETE /waste-types (Forbidden - USER)
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: http://localhost:8080/sae-ecodrop/waste-types/1
+  headers:
+    - name: Authorization
+      value: Bearer {{authTokenUser}}
+  auth: none
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 403

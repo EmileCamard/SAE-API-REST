@@ -5,16 +5,25 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/sae-ecodrop/points
+  url: http://localhost:8080/sae-ecodrop/points/1
+  headers:
+    - name: Authorization
+      value: Bearer {{authTokenAdmin}}
+  auth: none
   body:
     type: json
     data: |-
       {
-        "id": 2,
-        "adresse": "test bruno",
-        "capaciteMax" 67
+        "id": 1,
+        "adresse": "Centre Ville Modifié",
+        "capaciteMax": 65
       }
-  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
 
 settings:
   encodeUrl: true

@@ -8,8 +8,14 @@ http:
   url: http://localhost:8080/sae-ecodrop/waste-types/1
   headers:
     - name: Accept
-      value: json
+      value: application/json
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
 
 settings:
   encodeUrl: true

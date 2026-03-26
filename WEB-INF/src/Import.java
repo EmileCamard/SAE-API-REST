@@ -2,15 +2,22 @@ import dao.DepositDAO;
 import dto.Deposit;
 
 import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.FileReader;
-import java.time.LocalDateTime;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 public class Import {
+
+    private static final int BATCH_SIZE = 1000;
 
     public static void main(String[] args) {
 
         if (args.length < 1) {
-            System.out.println("Usage: java Import <fichier.csv>");
+            System.err.println("Usage: java Import <fichier.csv>");
             return;
         }
 
@@ -19,19 +26,20 @@ public class Import {
         String separator = ",";
 
         DepositDAO depositDAO = new DepositDAO();
+        List<Deposit> depositBatch = new ArrayList<>(BATCH_SIZE);
+        int totalCount = 0;
+        int lineNum = 1;
 
         try (BufferedReader br = new BufferedReader(new FileReader(csvFile))) {
 
-            int count = 0;
-
-            // Lecture du header
-            line = br.readLine();
+            br.readLine();
 
             while ((line = br.readLine()) != null) {
-                String[] parts = line.split(separator);
+                lineNum++;
+                String[] parts = line.split(separator, -1);
 
                 if (parts.length < 4) {
-                    System.out.println("Ligne ignorée (format invalide) : " + line);
+                    System.err.println("Ligne " + lineNum + " ignorée (format invalide) : " + line);
                     continue;
                 }
 
@@ -46,22 +54,38 @@ public class Import {
                     deposit.setPointId(pointId);
                     deposit.setWasteTypeId(wasteTypeId);
                     deposit.setPoids(poids);
-                    deposit.setDateDepot(LocalDateTime.now());
+                    deposit.setDateDepot(new Date());
                     deposit.setCollecte(false);
 
-                    depositDAO.create(deposit);
-                    count++;
+                    depositBatch.add(deposit);
 
-                } catch (Exception e) {
-                    System.out.println("Erreur lors de l'import de la ligne : " + line);
-                    e.printStackTrace();
+                    if (depositBatch.size() >= BATCH_SIZE) {
+                        System.out.println("Inserting batch of " + depositBatch.size() + " deposits...");
+                        depositDAO.createBatch(depositBatch);
+                        totalCount += depositBatch.size();
+                        depositBatch.clear();
+                    }
+
+                } catch (NumberFormatException e) {
+                    System.err.println("Erreur de format de nombre sur la ligne " + lineNum + " : " + line);
                 }
             }
 
-            System.out.println("Import terminé, " + count + " dépôts ajoutés.");
+            if (!depositBatch.isEmpty()) {
+                System.out.println("Inserting final batch of " + depositBatch.size() + " deposits...");
+                depositDAO.createBatch(depositBatch);
+                totalCount += depositBatch.size();
+            }
 
-        } catch (Exception e) {
-            System.out.println("Erreur lors de la lecture du fichier CSV.");
+            System.out.println("Import terminé, " + totalCount + " dépôts ajoutés.");
+
+        } catch (FileNotFoundException e) {
+            System.err.println("Erreur : le fichier '" + csvFile + "' n'a pas été trouvé.");
+        } catch (IOException e) {
+            System.err.println("Erreur lors de la lecture du fichier CSV.");
+            e.printStackTrace();
+        } catch (SQLException e) {
+            System.err.println("Erreur de base de données lors de l'insertion en batch. Le traitement est arrêté. Ligne approx: " + lineNum);
             e.printStackTrace();
         }
     }

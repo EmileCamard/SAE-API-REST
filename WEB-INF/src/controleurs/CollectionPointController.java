@@ -1,97 +1,87 @@
 package controleurs;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-
 import dao.CollectionPointDAO;
+import dao.DepositDAO;
 import dto.CollectionPoint;
-import dto.WasteType;
+import dto.PointStatus;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 @WebServlet("/points/*")
-public class CollectionPointController extends HttpServlet {
+public class CollectionPointController extends BaseController {
 
-    private String serialize(HttpServletRequest req, HttpServletResponse resp, Object... objects) throws IOException {
-
-        String accept = req.getHeader("Accept");
-
-        if (accept != null && accept.toLowerCase().contains("xml")) {
-            resp.setContentType("application/xml");
-            XmlMapper mapper = new XmlMapper();
-            return mapper.writeValueAsString(objects);
-        }
-
-        resp.setContentType("application/json");
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.writeValueAsString(objects);
-    }
+    private final CollectionPointDAO dao = new CollectionPointDAO();
+    private final DepositDAO depositDAO = new DepositDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-
-        CollectionPointDAO dao = new CollectionPointDAO();
-        PrintWriter pw = resp.getWriter();
-
         String path = req.getPathInfo();
 
-        if (path == null || path.equals("/")) {
-
-            ArrayList<CollectionPoint> list = dao.findAll();
-            pw.println(serialize(req, resp, list));
+        if (path != null && path.equals("/overloaded")) {
+            List<CollectionPoint> list = dao.findOverloaded();
+            sendResponse(req, resp, list, HttpServletResponse.SC_OK);
             return;
         }
 
+        if (path == null || path.equals("/")) {
+            List<CollectionPoint> list = dao.findAll();
+            sendResponse(req, resp, list, HttpServletResponse.SC_OK);
+            return;
+        }
+
+        String[] parts = path.split("/");
         try {
+            int id = Integer.parseInt(parts[1]);
 
-            int id = Integer.parseInt(path.split("/")[1]);
-
-            HashMap<CollectionPoint, ArrayList<WasteType>> result = dao.findById(id);
-            Map.Entry<CollectionPoint, ArrayList<WasteType>> entry = result.entrySet().iterator().next();
-
-            CollectionPoint cp = entry.getKey();
-            ArrayList<WasteType> wasteTypes = entry.getValue();
-
-            if (cp == null) {
-                resp.sendError(404);
+            if (parts.length == 3 && "status".equals(parts[2])) {
+                CollectionPoint cp = dao.findById(id);
+                if (cp == null) {
+                    sendError(req, resp, HttpServletResponse.SC_NOT_FOUND, "Point not found");
+                    return;
+                }
+                double currentWeight = depositDAO.getUncollectedWeightForPoint(id);
+                double fillRatio = (cp.getCapaciteMax() > 0) ? (currentWeight / cp.getCapaciteMax()) * 100 : 0;
+                PointStatus status = new PointStatus(cp.getId(), cp.getAdresse(), fillRatio, fillRatio >= 100);
+                sendResponse(req, resp, status, HttpServletResponse.SC_OK);
                 return;
             }
 
-            pw.println(serialize(req, resp, cp, wasteTypes));
+            CollectionPoint cp = dao.findById(id);
+            if (cp == null) {
+                sendError(req, resp, HttpServletResponse.SC_NOT_FOUND, "Point not found");
+                return;
+            }
+            sendResponse(req, resp, cp, HttpServletResponse.SC_OK);
 
-        } catch (Exception e) {
-            resp.sendError(400);
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid path format");
         }
     }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-
-        CollectionPointDAO dao = new CollectionPointDAO();
-
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            CollectionPoint cp = mapper.readValue(req.getReader(), CollectionPoint.class);
-            if (cp == null || cp.getId() == 0) {
-                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            String path = req.getPathInfo();
+            if (path == null || path.substring(1).isEmpty()) {
+                sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Missing ID");
                 return;
             }
+            int id = Integer.parseInt(path.substring(1));
+            CollectionPoint cp = jsonMapper.readValue(req.getReader(), CollectionPoint.class);
+            cp.setId(id);
+
             int rows = dao.update(cp);
             if (rows == 0) {
-                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-                return;
+                sendError(req, resp, HttpServletResponse.SC_NOT_FOUND, "Point not found");
+            } else {
+                sendResponse(req, resp, cp, HttpServletResponse.SC_OK);
             }
-
-            resp.setStatus(HttpServletResponse.SC_CREATED);
         } catch (Exception e) {
-            System.out.println(e.getMessage());
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid input");
         }
     }
 
@@ -102,23 +92,24 @@ public class CollectionPointController extends HttpServlet {
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-
-        CollectionPointDAO dao = new CollectionPointDAO();
-
         String path = req.getPathInfo();
-
-        if (path != null && path.contains("clear")) {
-
-            int id = Integer.parseInt(path.split("/")[1]);
-
-            dao.clearDeposits(id);
-
-            resp.setStatus(HttpServletResponse.SC_CREATED);
-
-        } else {
-
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
-
+        if (path == null) {
+            sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Missing ID");
+            return;
         }
+
+        String[] parts = path.split("/");
+        if (parts.length == 3 && "clear".equals(parts[2])) {
+            try {
+                int id = Integer.parseInt(parts[1]);
+                dao.clearDeposits(id);
+                resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            } catch (NumberFormatException e) {
+                sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid ID");
+            }
+            return;
+        }
+
+        sendError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid action");
     }
 }

@@ -5,6 +5,7 @@ public class User {
     private String login;
     private String password;
     private String role;
+    private double score;
 
     public User() {}
     public User(int id, String login, String password, String role) {
@@ -12,6 +13,12 @@ public class User {
         this.login = login;
         this.password = password;
         this.role = role;
+    }
+    public User(int id, String login, String role, double score) {
+        this.id = id;
+        this.login = login;
+        this.role = role;
+        this.score = score;
     }
     public int getId() {
         return id;
@@ -36,5 +43,11 @@ public class User {
     }
     public void setRole(String role) {
         this.role = role;
+    }
+    public double getScore() {
+        return score;
+    }
+    public void setScore(double score) {
+        this.score = score;
     }
 }

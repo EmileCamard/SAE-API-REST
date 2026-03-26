@@ -7,9 +7,14 @@ http:
   method: DELETE
   url: http://localhost:8080/sae-ecodrop/waste-types/1
   headers:
-    - name: Accept
-      value: json
-  auth: inherit
+    - name: Authorization
+      value: Bearer {{authTokenAdmin}}
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: in
+      value: 204,409
 
 settings:
   encodeUrl: true

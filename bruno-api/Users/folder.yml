@@ -1,0 +1,9 @@
+info:
+  name: Users
+  type: folder
+  seq: 4
+
+auth:
+  mode: bearer
+  bearer:
+    token: "{{authToken}}"

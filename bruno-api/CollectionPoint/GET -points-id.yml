@@ -8,6 +8,12 @@ http:
   url: http://localhost:8080/sae-ecodrop/points/1
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
+
 settings:
   encodeUrl: true
   timeout: 0
