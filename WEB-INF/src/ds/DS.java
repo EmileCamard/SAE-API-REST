@@ -11,7 +11,7 @@ public class DS {
 
     public DS() {
         this.driver = "org.postgresql.Driver";
-        this.url = "jdbc:postgresql://localhost:5432/but2";
+        this.url = "jdbc:postgresql://psqlserv/but2";
         this.login = "ethanseulinetu";
         this.password = "moi";
     }
