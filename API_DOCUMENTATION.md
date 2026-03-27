@@ -1,21 +1,32 @@
-# EcoDrop API - Documentation
 
-Cette documentation décrit l'architecture REST, le schéma de la base de données et les fonctionnalités de l'API EcoDrop.
+---
 
-## 1. Schéma de la Base de Données
+# EcoDrop API – Documentation
+
+Cette documentation décrit l’architecture REST, le schéma de la base de données et les fonctionnalités de l’API **EcoDrop**.
+
+---
+
+# 1. Schéma de la Base de Données
 
 Le schéma est conçu pour gérer les points de collecte, les types de déchets et les dépôts des utilisateurs.
 
-- **WasteType** : Catalogue des déchets (ID, nom, points/kg).
-- **CollectionPoint** : Lieux de collecte (ID, adresse, capacité max).
-- **accepts** : Table de liaison (Many-to-Many) entre points et types de déchets.
-- **users** : Utilisateurs avec rôles `USER` ou `ADMIN`.
-- **Deposit** : Dépôts effectués (ID, utilisateur, point, type, poids, date, statut `collecte`).
+### Tables
 
-### Requêtes SQL Complexes
+* **WasteType** : Catalogue des déchets *(ID, nom, points/kg)*
+* **CollectionPoint** : Lieux de collecte *(ID, adresse, capacité max)*
+* **accepts** : Table de liaison *(Many-to-Many)* entre points et types de déchets
+* **users** : Utilisateurs avec rôles `USER` ou `ADMIN`
+* **Deposit** : Dépôts *(ID, utilisateur, point, type, poids, date, collecte)*
 
-#### Leaderboard (Top 10 recycleurs)
-Le score est calculé en sommant le produit du poids par les points par kilo de chaque déchet déposé.
+---
+
+## Requêtes SQL Complexes
+
+### Leaderboard (Top 10 recycleurs)
+
+Le score est calculé en sommant le produit du poids par les points par kilo.
+
 ```sql
 SELECT u.id, u.login, u.role, SUM(d.poids * w.pointsPerKilo) as score
 FROM Users u
@@ -26,8 +37,12 @@ ORDER BY score DESC
 LIMIT 10;
 ```
 
-#### Points en Surcharge (> 80%)
-On calcule le poids total non collecté pour chaque point et on le compare à sa capacité maximale.
+---
+
+### Points en surcharge (> 80%)
+
+On compare le poids total non collecté à la capacité maximale.
+
 ```sql
 SELECT cp.id, cp.adresse, cp.capaciteMax
 FROM CollectionPoint cp
@@ -36,48 +51,136 @@ GROUP BY cp.id, cp.adresse, cp.capaciteMax
 HAVING COALESCE(SUM(d.poids), 0) > cp.capaciteMax * 0.8;
 ```
 
-## 2. API REST
+---
 
-### Authentification
-- **GET /auth/token?login=...&password=...**
-    - Retourne un token Base64 (`id:login:role`).
-    - Public.
-    - `200 OK` ou `401 Unauthorized`.
+# 2. API REST
 
-### Gestion des Déchets (WasteTypes)
-- **GET /waste-types** : Liste tous les types. (Public)
-- **GET /waste-types/{id}** : Détails d'un type. (Public, `404` si absent)
-- **POST /waste-types** : Ajout d'un type. (Token requis, `201 Created`)
-- **PUT /waste-types/{id}** : Mise à jour complète. (Token requis, `200 OK`)
-- **DELETE /waste-types/{id}** : Suppression. (Admin requis, `204 No Content`, `409 Conflict` si utilisé)
+## Authentification
 
-### Points de Collecte
-- **GET /points** : Liste tous les points. (Public)
-- **GET /points/{id}** : Détails avec déchets acceptés imbriqués. (Public)
-- **GET /points/{id}/status** : Taux de remplissage dynamique. (Public)
-- **GET /points/overloaded** : Liste des points à > 80%. (**Admin requis**)
-- **DELETE /points/{id}/clear** : Vide le point (`collecte = true`). (**Admin requis**)
+| URI           | Méthode | Description                         | Accès  |
+| ------------- | ------- | ----------------------------------- | ------ |
+| `/auth/token` | GET     | Retourne un token (`id:login:role`) | Public |
 
-### Dépôts (Deposits)
-- **GET /deposits** : Liste détaillée avec noms des déchets et adresses. (Public)
-- **POST /deposits** : Enregistre un dépôt. (Token requis)
-    - `400 Bad Request` si poids négatif ou point saturé.
-- **PUT / PATCH /deposits/{id}** : Modifications mineures. (Token requis)
+### Réponse
 
-## 3. Sécurité et Rôles
+```json
+{
+  "token": "xxxxxx"
+}
+```
 
-L'API utilise un `SecurityFilter` Java EE pour protéger les ressources :
-- **GET** : Accès public (sauf `/points/overloaded`).
-- **POST/PUT/PATCH/DELETE** : Nécessite un Header `Authorization: Bearer <token>`.
-- **ADMIN** : Seul rôle autorisé pour `DELETE` et les statistiques de surcharge.
-- **USER** : Peut consulter et effectuer des dépôts (`POST /deposits`).
+### Codes
 
-## 4. Codes de Retour HTTP
-- `200 OK` : Succès.
-- `201 Created` : Ressource créée (ex: POST).
-- `204 No Content` : Succès sans contenu (ex: DELETE).
-- `400 Bad Request` : Erreur client (format, logique métier).
-- `401 Unauthorized` : Token manquant ou invalide.
-- `403 Forbidden` : Droits insuffisants (ex: USER tente un DELETE).
-- `404 Not Found` : Ressource inexistante.
-- `409 Conflict` : Violation d'intégrité (ex: suppression déchet utilisé).
+| Code | Description  |
+| ---- | ------------ |
+| 200  | Succès       |
+| 401  | Unauthorized |
+
+---
+
+## Gestion des Déchets (WasteTypes)
+
+| URI                 | Méthode | Description        | Accès  |
+| ------------------- | ------- | ------------------ | ------ |
+| `/waste-types`      | GET     | Liste des déchets  | Public |
+| `/waste-types/{id}` | GET     | Détail d’un déchet | Public |
+| `/waste-types`      | POST    | Ajouter            | Token  |
+| `/waste-types/{id}` | PUT     | Modifier           | Token  |
+| `/waste-types/{id}` | DELETE  | Supprimer          | Admin  |
+
+### Codes
+
+| Code | Description |
+| ---- | ----------- |
+| 200  | OK          |
+| 201  | Created     |
+| 204  | No Content  |
+| 404  | Not Found   |
+| 409  | Conflict    |
+
+---
+
+## Points de Collecte
+
+| URI                   | Méthode | Description               | Accès  |
+| --------------------- | ------- | ------------------------- | ------ |
+| `/points`             | GET     | Liste des points          | Public |
+| `/points/{id}`        | GET     | Détail + déchets acceptés | Public |
+| `/points/{id}/status` | GET     | Taux de remplissage       | Public |
+| `/points/overloaded`  | GET     | Points > 80%              | Admin  |
+| `/points/{id}/clear`  | DELETE  | Vider un point            | Admin  |
+
+---
+
+## Dépôts (Deposits)
+
+| URI              | Méthode   | Description      | Accès  |
+| ---------------- | --------- | ---------------- | ------ |
+| `/deposits`      | GET       | Liste des dépôts | Public |
+| `/deposits`      | POST      | Ajouter un dépôt | USER   |
+| `/deposits/{id}` | PUT/PATCH | Modifier         | Token  |
+
+### Exemple de requête
+
+```json
+{
+  "userId": 1,
+  "pointId": 2,
+  "wasteTypeId": 3,
+  "poids": 10
+}
+```
+
+### Codes
+
+| Code | Description |
+| ---- | ----------- |
+| 201  | Created     |
+| 400  | Bad Request |
+| 403  | Forbidden   |
+
+---
+
+# 3.  Sécurité et Rôles
+
+L’API utilise un système de sécurité basé sur **token (Bearer)**.
+
+###  Règles
+
+| Type de requête    | Accès            |
+| ------------------ | ---------------- |
+| GET                | Public           |
+| POST / PUT / PATCH | Token requis     |
+| DELETE             | Admin uniquement |
+
+---
+
+### Rôles
+
+| Rôle  | Droits                                   |
+| ----- | ---------------------------------------- |
+| USER  | Consultation + dépôts                    |
+| ADMIN | Accès total + suppression + statistiques |
+
+---
+
+###  Header attendu
+
+```
+Authorization: Bearer <token>
+```
+
+---
+
+# 4.  Codes de Retour HTTP
+
+| Code | Description  |
+| ---- | ------------ |
+| 200  | OK           |
+| 201  | Created      |
+| 204  | No Content   |
+| 400  | Bad Request  |
+| 401  | Unauthorized |
+| 403  | Forbidden    |
+| 404  | Not Found    |
+| 409  | Conflict     |
