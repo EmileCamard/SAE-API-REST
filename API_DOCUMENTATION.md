@@ -156,7 +156,6 @@ GET /sae-ecodrop/auth/token?login=paul&password=paul
 
 ```http
 GET /sae-ecodrop/waste-types
-Accept: application/json
 ```
 
 ### Codes de retour
@@ -631,7 +630,6 @@ poids_total_non_collecté > 80% de capaciteMax
 
 ```http
 GET /sae-ecodrop/deposits
-Accept: application/json
 Authorization: Bearer {{authTokenUser}}
 ```
 
@@ -661,7 +659,6 @@ Authorization: Bearer {{authTokenUser}}
 
 ```http
 GET /sae-ecodrop/deposits/1
-Accept: application/json
 Authorization: Bearer {{authTokenUser}}
 ```
 
